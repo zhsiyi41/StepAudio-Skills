@@ -82,6 +82,26 @@ bash skills/step-tts/scripts/tts.sh speak \
   -o step.mp3
 ```
 
+For OpenClaw / Feishu attachment delivery, print a standalone `MEDIA:` line after synthesis:
+
+```bash
+bash skills/step-tts/scripts/tts.sh speak \
+  -t "上海今天天气多云，最高气温 24 度。" \
+  --model step-tts-mini \
+  --voice cixingnansheng \
+  --print-media-line \
+  -o /tmp/siyi_test.mp3
+```
+
+Then have the agent reply with both the path text and the emitted `MEDIA:` line:
+
+```text
+语音已生成，文件路径：/tmp/siyi_test.mp3
+MEDIA:/tmp/siyi_test.mp3
+```
+
+OpenClaw uses the `MEDIA:` line to upload the local file as an attachment. A plain file path like `📎 /tmp/siyi_test.mp3` is only text and will not upload the audio.
+
 Clone a voice (using an existing `file_id` from StepFun Files API):
 
 ```bash

@@ -115,6 +115,14 @@ bash skills/step-tts/scripts/tts.sh speak \
   --volume 1.2 \
   --emotion 高兴 \
   -o cheer.mp3
+
+# OpenClaw / Feishu: print an attachment directive
+bash skills/step-tts/scripts/tts.sh speak \
+  -t "上海今天天气多云，最高气温 24 度。" \
+  --model step-tts-mini \
+  --voice cixingnansheng \
+  --print-media-line \
+  -o /tmp/siyi_test.mp3
 ```
 
 **Key options (mapped 1:1 to StepFun audio/speech API):**
@@ -132,6 +140,7 @@ bash skills/step-tts/scripts/tts.sh speak \
 - `--style`: 语速 / 演绎风格标签，对应 `voice_label.style`（如：`慢速`、`极快`、`温柔` 等）
 - `--language`: 语言标签，对应 `voice_label.language`（如：`粤语`、`四川话`、`日语`），三者和 emotion/style 只可三选一。
 - `--sample-rate`: 采样率，支持 `8000`、`16000`、`22050`、`24000`，默认 `24000`。
+- `--print-media-line`: 合成成功后额外输出一行 `MEDIA:/绝对路径`，方便 OpenClaw 把本地音频作为附件发到 Feishu 等渠道。
 
 ### 3. Voice clone (`clone-voice`)
 
@@ -203,3 +212,15 @@ When using this skill:
 - In the 官方音色清单 table, the **first 7 voices are the most recommended defaults by StepFun**. When the user does not care about the exact voice and just wants “good” audio, prefer those top 7 voices as sensible defaults.
 - For cloning tasks, clearly inform the user that they must first upload audio to StepFun to get a `file_id`, then this skill can call `clone-voice` to create a reusable voice ID.
 - If the user previously used the `tts` skill with Noiz, you can suggest migrating parameters (text, SRT, high-level emotion) while switching backend to StepFun via this skill.
+- When running inside OpenClaw and the user wants the audio file sent back to chat, call `tts.sh speak` with `--print-media-line`.
+- After synthesis, **do not reply with only a bare file path** such as `📎 /tmp/siyi_test.mp3`. Instead, include both:
+  1. a normal text sentence that mentions the local file path, and
+  2. the emitted `MEDIA:/absolute/path/to/file.mp3` line on its own line.
+- Recommended OpenClaw / Feishu reply format:
+
+```text
+语音已生成，文件路径：/tmp/siyi_test.mp3
+MEDIA:/tmp/siyi_test.mp3
+```
+
+- Keep `MEDIA:` on its own line with no extra markdown. OpenClaw uses that line to upload the file as an attachment while preserving the text reply.
