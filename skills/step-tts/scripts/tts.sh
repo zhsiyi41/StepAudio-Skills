@@ -62,8 +62,6 @@ Optional:
   --language LABEL          Language label -> voice_label.language
                             NOTE: emotion/style/language are mutually exclusive; only one should be set.
   --sample-rate NUM         Sample rate: 8000 | 16000 | 22050 | 24000 (default 24000)
-  --print-media-line        Print a standalone MEDIA:/abs/path line to stdout after synthesis.
-                            Useful for OpenClaw / Feishu attachment delivery.
 
 Notes:
   - This command calls POST /v1/audio/speech from StepFun:
@@ -165,15 +163,6 @@ ensure_api_key() {
 }
 
 # ── Helpers ──────────────────────────────────────────────────────────
-
-to_absolute_path() {
-  python3 - "$1" <<'PY'
-import os
-import sys
-
-print(os.path.abspath(sys.argv[1]))
-PY
-}
 
 post_json_to_step() {
   local path="$1"
@@ -301,7 +290,6 @@ cmd_speak() {
   local text="" text_file="" output="" model="" voice=""
   local response_format="mp3" speed="" volume=""
   local emotion="" style="" language="" sample_rate="24000"
-  local print_media_line="0"
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -317,7 +305,6 @@ cmd_speak() {
       --style) style="$2"; shift 2 ;;
       --language) language="$2"; shift 2 ;;
       --sample-rate) sample_rate="$2"; shift 2 ;;
-      --print-media-line) print_media_line="1"; shift ;;
       -h|--help) usage_speak 0 ;;
       *) echo "Unknown option for speak: $1" >&2; usage_speak 1 ;;
     esac
@@ -352,9 +339,6 @@ cmd_speak() {
 
   post_json_to_step "/audio/speech" "$payload" "$output"
   echo "Audio saved to: $output" >&2
-  if [[ "$print_media_line" == "1" ]]; then
-    printf 'MEDIA:%s\n' "$(to_absolute_path "$output")"
-  fi
 }
 
 cmd_clone_voice() {
