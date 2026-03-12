@@ -1,6 +1,6 @@
 ## StepAudio-Skills (StepFun TTS + ASR skills)
 
-This repository combines two standalone skills in a single `NoizAI/skills`-style project:
+This repository combines two standalone skills:
 
 - `step-tts`: text-to-speech and voice cloning via StepFun TTS
 - `step-asr`: speech-to-text via StepFun ASR streaming API
@@ -77,10 +77,14 @@ Generate audio:
 ```bash
 bash skills/step-tts/scripts/tts.sh speak \
   -t "智能阶跃，十倍每一个人的可能" \
-  --model step-tts-mini \
-  --voice cixingnansheng \
-  -o step.mp3
+  -o step.opus
 ```
+
+Defaults for `speak`:
+
+- `--model`: `step-tts-2`
+- `--voice`: `elegantgentle-female`
+- `--response-format`: `opus`
 
 Clone a voice (using an existing `file_id` from StepFun Files API):
 
